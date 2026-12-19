@@ -1,8 +1,9 @@
+import {useState} from "react";
 function App(){
-  const expenses = [{ id:1, description: "Rent", amount: 9000, paidBy: "Aman"},
-    { id:2, description: "Wifi", amount: 800,paidBy: "Riya"}
-  ];
-
+  const [expenses, setExpenses] = useState([
+    {id: 1, description: "Dinner", amount: 50, paidBy: "Alice"},
+    {id: 2, description: "Movie Tickets", amount: 30, paidBy: "Bob"},
+  ]);
   return(
     <div>
       <h1>Expense Splitter</h1>
