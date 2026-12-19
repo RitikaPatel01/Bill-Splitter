@@ -26,6 +26,11 @@ function App(){
 
   }
 
+  function handleDelete(id) {
+    setExpenses(expenses.filter((e) => e.id !== id));
+  }
+  
+  const total = expenses.reduce((sum,e) => sum + e.amount,0);
   return(
     <div>
       <h1>Expense Splitter</h1>
@@ -52,9 +57,11 @@ function App(){
         {expenses.map((e) => (
           <li key={e.id}>
             {e.description}:  ${e.amount} paid by {e.paidBy}
+            <button onClick={() => handleDelete(e.id)}>Delete</button>
           </li>
         ))}
       </ul>
+      <h3>Total: ${total}</h3>
     </div>
   );
 }
