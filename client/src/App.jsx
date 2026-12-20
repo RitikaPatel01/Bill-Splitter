@@ -1,8 +1,9 @@
 import {useState} from "react";
+const members = ["Aman","Riya","Karan"];
 function App(){
   const [expenses, setExpenses] = useState([
-    {id: 1, description: "Dinner", amount: 50, paidBy: "Alice"},
-    {id: 2, description: "Movie Tickets", amount: 30, paidBy: "Bob"},
+    {id: 1, description: "Dinner", amount: 50, paidBy: "Aman"},
+    {id: 2, description: "Movie Tickets", amount: 30, paidBy: "Riya"},
   ]);
 
   const [description,setDescription] = useState("");
@@ -46,11 +47,13 @@ function App(){
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
-        <input
-          placeholder="Paid by"
-          value={paidBy}
-          onChange={(e) => setPaidBy(e.target.value)}
-        />
+        <select 
+         required 
+         value={paidBy}
+         onChange={(e) => setPaidBy(e.target.value)}>
+          <option value="">Paid By</option>
+          {members.map((m)=>(<option key={m} value={m}>{m}</option>))}
+         </select>
         <button type="submit">Add Expense</button>
       </form>
       <ul>
