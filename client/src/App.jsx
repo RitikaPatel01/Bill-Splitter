@@ -1,9 +1,10 @@
 import {useState} from "react";
+import { calculateBalances } from "./utils/balance";
 const members = ["Aman","Riya","Karan"];
 function App(){
   const [expenses, setExpenses] = useState([
-    {id: 1, description: "Dinner", amount: 50, paidBy: "Aman"},
-    {id: 2, description: "Movie Tickets", amount: 30, paidBy: "Riya"},
+    {id: 1, description: "Rent", amount: 9000, paidBy: "Aman"},
+    {id: 2, description: "WiFi", amount: 800, paidBy: "Riya"},
   ]);
 
   const [description,setDescription] = useState("");
@@ -32,6 +33,7 @@ function App(){
   }
   
   const total = expenses.reduce((sum,e) => sum + e.amount,0);
+  const balances = calculateBalances(expenses, members);
   return(
     <div>
       <h1>Expense Splitter</h1>
@@ -65,6 +67,14 @@ function App(){
         ))}
       </ul>
       <h3>Total: ${total}</h3>
+      <h3>Balances</h3>
+      <ul>
+        {Object.entries(balances).map(([name, amt]) => (
+          <li key={name}>
+            {name} {amt >= 0 ? "gets" : "owes"} ₹{Math.abs(amt).toFixed(2)}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
