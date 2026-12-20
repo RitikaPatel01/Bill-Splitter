@@ -1,6 +1,27 @@
 import {useState} from "react";
-import { calculateBalances } from "./utils/balance";
-const members = ["Aman","Riya","Karan"];
+import { calculateBalances,settle} from "./utils/balance";
+const [groups, setGroups] = useState([
+  {
+    id: 1,
+    name: "Flat",
+    members: ["Aman", "Riya", "Karan"],
+    expenses: [
+      { id: 1, description: "Rent", amount: 9000, paidBy: "Aman" },
+      { id: 2, description: "Wifi", amount: 800, paidBy: "Riya" },
+    ],
+  },
+  {
+    id: 2,
+    name: "Goa Trip",
+    members: ["Aman", "Riya", "Sam", "Neha"],
+    expenses: [],
+  },
+]);
+const [selectedId, setSelectedId] = useState(1);
+
+const group = groups.find((g) => g.id === selectedId);
+const members = group.members;
+const expenses = group.expenses;
 function App(){
   const [expenses, setExpenses] = useState([
     {id: 1, description: "Rent", amount: 9000, paidBy: "Aman"},
@@ -21,7 +42,13 @@ function App(){
       paidBy,
 
     };
-    setExpenses([...expenses, newExpense]);
+    setGroups(
+    groups.map((g) =>
+     g.id === selectedId
+      ? { ...g, expenses: [...g.expenses, newExpense] }
+      : g
+  )
+);
     setDescription("");
     setAmount("");
     setPaidBy("");
@@ -29,14 +56,31 @@ function App(){
   }
 
   function handleDelete(id) {
-    setExpenses(expenses.filter((e) => e.id !== id));
-  }
+    setGroups(
+    groups.map((g) =>
+     g.id === selectedId
+      ? { ...g, expenses: g.expenses.filter((x) => x.id !== id) }
+      : g
+  )
+);}
   
   const total = expenses.reduce((sum,e) => sum + e.amount,0);
   const balances = calculateBalances(expenses, members);
+  const payments = settle(balances);
   return(
     <div>
       <h1>Expense Splitter</h1>
+      <select
+        value={selectedId}
+        onChange={(e) => {
+          setSelectedId(Number(e.target.value));
+          setPaidBy("");
+        }}
+      >
+        {groups.map((g) => (
+          <option key={g.id} value={g.id}>{g.name}</option>
+        ))}
+    </select>
       <form onsubmit={handleSubmit}>
         <input
           placeholder="description"
@@ -68,6 +112,14 @@ function App(){
       </ul>
       <h3>Total: ${total}</h3>
       <h3>Balances</h3>
+      <h3>Settle up</h3>
+      <ul>
+        {payments.map((p, index) => (
+          <li key={index}>
+            {p.from} pays {p.to} ₹{p.amount.toFixed(2)}
+          </li>
+        ))}
+      </ul>
       <ul>
         {Object.entries(balances).map(([name, amt]) => (
           <li key={name}>
