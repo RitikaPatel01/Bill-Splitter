@@ -1,6 +1,8 @@
 import {useState} from "react";
 import { calculateBalances,settle} from "./utils/balance";
-const [groups, setGroups] = useState([
+
+function App(){
+  const [groups, setGroups] = useState([
   {
     id: 1,
     name: "Flat",
@@ -17,20 +19,19 @@ const [groups, setGroups] = useState([
     expenses: [],
   },
 ]);
+const [groupName, setGroupName] = useState("");
+const [memberNames, setMemberNames] = useState("");
 const [selectedId, setSelectedId] = useState(1);
+
 
 const group = groups.find((g) => g.id === selectedId);
 const members = group.members;
 const expenses = group.expenses;
-function App(){
-  const [expenses, setExpenses] = useState([
-    {id: 1, description: "Rent", amount: 9000, paidBy: "Aman"},
-    {id: 2, description: "WiFi", amount: 800, paidBy: "Riya"},
-  ]);
 
-  const [description,setDescription] = useState("");
-  const [amount,setAmount] = useState("");
-  const [paidBy,setPaidBy] = useState("");
+
+const [description,setDescription] = useState("");
+const [amount,setAmount] = useState("");
+const [paidBy,setPaidBy] = useState("");
 
   function handleSubmit(e){
     e.preventDefault();
@@ -67,6 +68,30 @@ function App(){
   const total = expenses.reduce((sum,e) => sum + e.amount,0);
   const balances = calculateBalances(expenses, members);
   const payments = settle(balances);
+
+  function handleCreateGroup(e) {
+  e.preventDefault();
+
+  const names = memberNames
+    .split(",")
+    .map((n) => n.trim())
+    .filter((n) => n !== "");
+
+  if (names.length < 2) return;
+
+  const newGroup = {
+    id: Date.now(),
+    name: groupName,
+    members: names,
+    expenses: [],
+  };
+
+  setGroups([...groups, newGroup]);
+  setSelectedId(newGroup.id);
+  setPaidBy("");
+  setGroupName("");
+  setMemberNames("");
+}
   return(
     <div>
       <h1>Expense Splitter</h1>
@@ -81,6 +106,21 @@ function App(){
           <option key={g.id} value={g.id}>{g.name}</option>
         ))}
     </select>
+    <form onSubmit={handleCreateGroup}>
+        <input
+          required
+          placeholder="Group name"
+          value={groupName}
+          onChange={(e) => setGroupName(e.target.value)}
+        />
+        <input
+          required
+          placeholder="Members: Aman, Riya, Karan"
+          value={memberNames}
+          onChange={(e) => setMemberNames(e.target.value)}
+        />
+        <button type="submit">Create group</button>
+      </form>
       <form onsubmit={handleSubmit}>
         <input
           placeholder="description"
@@ -111,7 +151,7 @@ function App(){
         ))}
       </ul>
       <h3>Total: ${total}</h3>
-      <h3>Balances</h3>
+      
       <h3>Settle up</h3>
       <ul>
         {payments.map((p, index) => (
@@ -120,6 +160,7 @@ function App(){
           </li>
         ))}
       </ul>
+      <h3>Balances</h3>
       <ul>
         {Object.entries(balances).map(([name, amt]) => (
           <li key={name}>
