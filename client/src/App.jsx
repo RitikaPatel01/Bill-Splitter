@@ -1,5 +1,6 @@
 import {useState} from "react";
 import { calculateBalances,settle} from "./utils/balance";
+import ExpenseList from "./components/ExpenseList";
 
 function App(){
   const [groups, setGroups] = useState([
@@ -93,7 +94,7 @@ const [paidBy,setPaidBy] = useState("");
   setMemberNames("");
 }
   return(
-    <div>
+    <div className="app">
       <h1>Expense Splitter</h1>
       <select
         value={selectedId}
@@ -142,14 +143,7 @@ const [paidBy,setPaidBy] = useState("");
          </select>
         <button type="submit">Add Expense</button>
       </form>
-      <ul>
-        {expenses.map((e) => (
-          <li key={e.id}>
-            {e.description}:  ${e.amount} paid by {e.paidBy}
-            <button onClick={() => handleDelete(e.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+     <ExpenseList expenses={expenses} onDelete={handleDelete} />
       <h3>Total: ${total}</h3>
       
       <h3>Settle up</h3>
